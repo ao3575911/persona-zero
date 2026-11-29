@@ -1,13 +1,19 @@
 # Persona Zero
 
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="Persona Zero mark: a gold mask inside an open red zero" width="160" height="160">
+</p>
+
 [![CI](https://github.com/ao3575911/persona-zero/actions/workflows/ci.yml/badge.svg)](https://github.com/ao3575911/persona-zero/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 A Telegram chat bot with a library of labelled personas, powered by the xAI Grok API. The API key stays on the server. Users pick a voice and chat; the CLI is `pz`.
 
+Site: https://ao3575911.github.io/persona-zero/
+
 ## Status
 
-Version 0.1.0, unreleased. The code is complete for the scope below and covered by tests that mock xAI. It has not been run against live Telegram or live xAI, and nothing is deployed. Not in this version: Telegram Stars payments, an HTTP health endpoint (use `pz doctor`), user-made personas, group chats, voice.
+Version 0.1.0, unreleased until the maintainer signs the tag. The code is complete for the scope below and covered by tests that mock xAI. It has not been run against live Telegram or live xAI. Not in this version: Telegram Stars payments, an HTTP health endpoint (use `pz doctor`), user-made personas, group chats, voice.
 
 ## What it does
 

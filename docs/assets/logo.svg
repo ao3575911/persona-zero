@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Persona Zero</title>
+  <desc id="desc">A gold mask inside an open red zero, on ink.</desc>
+  <rect width="1024" height="1024" fill="#1A1214"/>
+  <g fill="none" stroke-linecap="butt" stroke-linejoin="round">
+    <path d="M 568.55 245.94 A 272 272 0 1 0 714.14 330.00" stroke="#8B1E3F" stroke-width="26"/>
+    <path d="M 544.01 284.24 A 230 230 0 1 0 693.24 370.40" stroke="#D4AF77" stroke-width="3"/>
+    <path d="M328 488 C400 428, 458 428, 502 488" stroke="#D4AF77" stroke-width="7"/>
+    <path d="M522 488 C566 428, 624 428, 696 488" stroke="#D4AF77" stroke-width="7"/>
+    <path d="M428 572 C478 624, 546 624, 596 572" stroke="#D4AF77" stroke-width="6.5"/>
+  </g>
+  <rect x="502.0" y="774.0" width="20" height="20" fill="#3D5C4A" transform="rotate(45 512.0 784.0)"/>
+</svg>

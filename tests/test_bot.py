@@ -395,3 +395,29 @@ def test_webhook_path_never_contains_token(settings: Settings) -> None:
 
 def test_settings_roundtrip_for_harness(env: dict[str, str]) -> None:
     assert settings_from_env(env).free_daily_messages == 8
+
+
+def test_picker_is_one_button_per_row(h: Harness) -> None:
+    rows = h.bot._picker_markup().inline_keyboard
+    personas = h.library.all()
+    assert len(rows) == len(personas) == 7
+    assert all(len(row) == 1 for row in rows)
+    assert [row[0].callback_data for row in rows] == [f"pick:{p.id}" for p in personas]
+    assert all(len(row[0].callback_data) <= 64 for row in rows)
+
+
+def test_bot_command_menu_matches_help() -> None:
+    names = [name for name, _ in texts.BOT_COMMANDS]
+    assert names == [
+        "start",
+        "persona",
+        "who",
+        "reset",
+        "forget",
+        "terms",
+        "support",
+        "help",
+    ]
+    assert all(1 <= len(description) <= 256 for _, description in texts.BOT_COMMANDS)
+    for name, _ in texts.BOT_COMMANDS:
+        assert f"/{name}" in texts.HELP

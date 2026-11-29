@@ -9,7 +9,7 @@ import time
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Message, Update
+from telegram import BotCommand, InlineKeyboardButton, InlineKeyboardMarkup, Message, Update
 from telegram.constants import ChatAction
 from telegram.error import BadRequest, Forbidden, NetworkError, RetryAfter, TelegramError
 from telegram.ext import (
@@ -114,11 +114,11 @@ class PersonaZeroBot:
         return self.s.safety_identifier(user_id)[:11]
 
     def _picker_markup(self) -> InlineKeyboardMarkup:
-        buttons = [
-            InlineKeyboardButton(p.display_name, callback_data=f"pick:{p.id}")
+        # One button per row so long display names do not wrap against a neighbour.
+        rows = [
+            [InlineKeyboardButton(p.display_name, callback_data=f"pick:{p.id}")]
             for p in self.library.all()
         ]
-        rows = [buttons[i : i + 2] for i in range(0, len(buttons), 2)]
         return InlineKeyboardMarkup(rows)
 
     async def _show_picker(self, message: Message) -> None:
@@ -384,11 +384,20 @@ def build_application(
         await llm.aclose()
         store.close()
 
+    async def _install_menu(application: Application) -> None:  # type: ignore[type-arg]
+        try:
+            await application.bot.set_my_commands(
+                [BotCommand(name, description) for name, description in texts.BOT_COMMANDS]
+            )
+        except Exception:
+            log.exception("set_my_commands_failed")
+
     app = (
         ApplicationBuilder()
         .token(settings.bot_token)
         .concurrent_updates(settings.global_concurrency * 4)
         .read_timeout(30)
+        .post_init(_install_menu)
         .post_shutdown(_shutdown)
         .build()
     )
