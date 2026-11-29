@@ -25,22 +25,27 @@ ACCEPT_PROMPT = (
 
 ACCEPT_BUTTON = "I am 18 or over and accept"
 
-PICKER = "Pick a persona. Send /persona any time to switch."
+PICKER = (
+    "Pick a persona. Each voice stays in character. Send /persona any time to switch, "
+    "or /who to see the current one."
+)
 
 HELP = (
     "Commands\n"
+    "/start - begin, or return to the persona list\n"
     "/persona - choose or switch persona\n"
     "/who - show the current persona\n"
     "/reset - clear memory for the current persona\n"
     "/forget - delete everything stored about you\n"
     "/terms - terms of use\n"
-    "/support - how to get help"
+    "/support - how to get help\n"
+    "/help - list commands"
 )
 
 SUPPORT = "For help or to report a problem, contact the operator listed in this bot's profile."
 
 NEED_ACCEPT = "Please accept the terms first. Send /start."
-NEED_PERSONA = "Pick a persona first."
+NEED_PERSONA = "Pick a persona first. Send /persona to see the list."
 PRIVATE_ONLY = "This bot works in private chat only. Open a direct chat with it to continue."
 UNSUPPORTED = "I can only read text messages for now."
 BUSY = "Still working on your last message. One moment."
@@ -48,3 +53,16 @@ FORGET_CONFIRM = "Delete all messages, usage and settings stored about you? This
 FORGOTTEN = "Done. Everything stored about you has been deleted."
 GONE = "That persona is no longer available."
 UNAVAILABLE_FALLBACK = "Something went wrong on my side. Please try again in a moment."
+
+
+# (command, description) for BotFather / set_my_commands. Descriptions stay under 256 characters.
+BOT_COMMANDS: list[tuple[str, str]] = [
+    ("start", "Begin, or return to the persona list"),
+    ("persona", "Choose or switch persona"),
+    ("who", "Show the current persona"),
+    ("reset", "Clear memory for this persona"),
+    ("forget", "Delete everything stored about you"),
+    ("terms", "Terms of use"),
+    ("support", "How to get help"),
+    ("help", "List commands"),
+]

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Persona Zero — a library of voices, not a disguise</title>
+    <meta
+      name="description"
+      content="Persona Zero is a Telegram chat bot with a curated library of original AI personas, powered by the xAI Grok API. 18 and over."
+    />
+    <meta name="theme-color" content="#1A1214" />
+    <link rel="canonical" href="https://ao3575911.github.io/persona-zero/" />
+    <link rel="icon" type="image/png" href="./assets/favicon.png" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Persona Zero" />
+    <meta
+      property="og:description"
+      content="A library of voices, not a disguise. Original characters, clearly labelled impressions, on Telegram."
+    />
+    <meta property="og:image" content="https://ao3575911.github.io/persona-zero/assets/og.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+/* Persona Zero tokens */
+:root {
+  --ink: #1a1214;
+  --ink-elev: #24191c;
+  --garnet: #8b1e3f;
+  --gold: #d4af77;
+  --ivory: #f3ebe0;
+  --laurel: #3d5c4a;
+  --line: rgba(212, 175, 119, 0.38);
+  --line-strong: #d4af77;
+  --muted: rgba(243, 235, 224, 0.72);
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-body: "Avenir Next", "Segoe UI", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-mono: "SF Mono", "Cascadia Code", Consolas, "Liberation Mono", ui-monospace, monospace;
+  --measure: 72rem;
+  --gutter: 1.5rem;
+  --header: 4.5rem;
+  --radius: 2px;
+  --ease: opacity 80ms linear;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+body {
+  margin: 0;
+  color: var(--ivory);
+  background:
+    radial-gradient(ellipse at top, rgba(139, 30, 63, 0.18), transparent 42%),
+    var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--ivory); }
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  background: var(--gold);
+  color: var(--ink);
+  padding: 0.5rem 0.75rem;
+  z-index: 20;
+}
+.skip:focus { top: 1rem; }
+
+.shell {
+  width: min(var(--measure), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--header);
+  border-bottom: 1px solid var(--line);
+  background: rgba(26, 18, 20, 0.92);
+  backdrop-filter: blur(10px);
+}
+
+.header-inner,
+.footer-inner,
+.hero-inner,
+.cli-grid,
+.picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.header-inner { height: var(--header); }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ivory);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+}
+.brand img { width: 48px; height: 48px; }
+
+.nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem 0.5rem;
+}
+
+.nav-link,
+.menu > summary {
+  list-style: none;
+  cursor: pointer;
+  color: var(--ivory);
+  text-decoration: none;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: none;
+  border: 1px solid transparent;
+  padding: 0.45rem 0.7rem;
+  display: inline-block;
+}
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > summary::after {
+  content: "";
+  display: inline-block;
+  margin-left: 0.45rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  transform: rotate(45deg) translateY(-2px);
+}
+.menu { position: relative; }
+.menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  min-width: 14rem;
+  background: var(--ink-elev);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 1px rgba(26, 18, 20, 0.6);
+  padding: 0.4rem;
+  /* Taken out of flow; visibility only, so opening never shifts the layout. Instant. */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: none;
+  z-index: 11;
+}
+.menu[open] > .menu-panel,
+.menu:focus-within > .menu-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.menu-panel a {
+  display: block;
+  color: var(--ivory);
+  text-decoration: none;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.menu-panel a:hover,
+.menu-panel a:focus-visible { background: rgba(139, 30, 63, 0.35); color: var(--ivory); }
+
+.panel {
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--ink-elev);
+  box-shadow: inset 0 0 0 1px rgba(26, 18, 20, 0.7);
+}
+
+.c {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--gold);
+  border-style: solid;
+  pointer-events: none;
+}
+.c-tl { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+.c-tr { top: -1px; right: -1px; border-width: 1px 1px 0 0; }
+.c-bl { bottom: -1px; left: -1px; border-width: 0 0 1px 1px; }
+.c-br { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+.hero { padding: 4.5rem 0 3.5rem; }
+.hero-inner { align-items: center; gap: 3rem; }
+.hero-mark {
+  flex: 0 0 17.5rem;
+  width: 17.5rem;
+  height: 17.5rem;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+}
+.hero-mark img { width: 13.75rem; height: 13.75rem; }
+.hero-copy { flex: 1 1 20rem; }
+.eyebrow {
+  margin: 0 0 0.7rem;
+  color: var(--gold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.15; margin: 0 0 0.8rem; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+h3 { font-size: 1.2rem; }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 38rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid var(--gold);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+.btn-primary { background: var(--garnet); color: var(--ivory); border-color: var(--garnet); }
+.btn-primary:hover { background: #9d274a; color: var(--ivory); }
+.btn-ghost { color: var(--gold); background: transparent; }
+.btn-ghost:hover { background: rgba(212, 175, 119, 0.1); color: var(--ivory); }
+
+section { padding: 3.5rem 0; }
+.section-head { max-width: 38rem; margin-bottom: 2rem; }
+.section-head p { color: var(--muted); }
+
+.picker { align-items: stretch; gap: 1.5rem; }
+.card-grid {
+  flex: 1 1 20rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+.persona {
+  text-align: left;
+  width: 100%;
+  min-height: 4.25rem;
+  padding: 0.7rem 0.85rem;
+  color: var(--ivory);
+  background: var(--ink-elev);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  font: inherit;
+}
+.persona:hover { border-color: var(--gold); }
+.persona[aria-selected="true"] {
+  border-color: var(--garnet);
+  background: rgba(139, 30, 63, 0.22);
+}
+.mono {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+.persona strong { display: block; font-weight: 600; font-size: 0.98rem; }
+.persona span { display: block; color: var(--muted); font-size: 0.85rem; }
+
+.preview {
+  flex: 1 1 22rem;
+  min-height: 28rem;
+  padding: 1.4rem 1.4rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+}
+.preview-kicker {
+  margin: 0 0 0.35rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  color: var(--gold);
+}
+.preview-tag { margin: 0 0 1.1rem; color: var(--muted); }
+.thread {
+  flex: 1 1 auto;
+  min-height: 14rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.bubble {
+  max-width: 92%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+.bubble p { margin: 0; }
+.bubble .who {
+  display: block;
+  margin-bottom: 0.3rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  color: var(--gold);
+}
+.bubble.user { align-self: flex-end; background: rgba(61, 92, 74, 0.2); }
+.bubble.bot { align-self: flex-start; background: rgba(139, 30, 63, 0.18); }
+.preview-note { margin: 1rem 0 0; font-size: 0.8rem; color: var(--muted); }
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  counter-reset: step;
+}
+.steps li {
+  border: 1px solid var(--line);
+  padding: 1.2rem 1.15rem 1.3rem;
+  background: var(--ink-elev);
+  counter-increment: step;
+}
+.steps li::before {
+  content: "0" counter(step);
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+}
+.steps p { margin: 0; color: var(--muted); }
+
+.cli-grid { align-items: start; gap: 2rem; }
+.cli-grid > div { flex: 1 1 16rem; }
+.code {
+  flex: 1 1 22rem;
+  margin: 0;
+  padding: 1.1rem 1.2rem;
+  overflow: auto;
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.points { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.7rem; }
+.points li {
+  padding: 0.9rem 1rem 0.9rem 1.1rem;
+  border-left: 2px solid var(--garnet);
+  background: var(--ink-elev);
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 1.5rem 0 2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 800px) {
+  :root { --header: auto; --gutter: 1rem; }
+  .site-header { height: auto; }
+  .header-inner, .hero-inner, .picker, .cli-grid, .steps, .footer-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .header-inner { padding: 0.7rem 0; }
+  .hero { padding: 2.2rem 0 2rem; }
+  .hero-mark, .hero-mark img { width: min(14rem, 70vw); height: min(14rem, 70vw); margin: 0 auto; }
+  .steps { grid-template-columns: 1fr; }
+  .preview { min-height: 22rem; }
+  .nav { width: 100%; justify-content: flex-start; }
+  .menu-panel { left: 0; right: auto; }
+}
+
+@media (min-width: 801px) {
+  .card-grid { grid-template-columns: 1fr; }
+}
+
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="#top">
+          <img src="./assets/logo.png" width="48" height="48" alt="" />
+          <span>Persona Zero</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <details class="menu">
+            <summary>Product</summary>
+            <div class="menu-panel" role="menu">
+              <a href="#how" role="menuitem">How it works</a>
+              <a href="#cli" role="menuitem">The pz command</a>
+              <a href="#safety" role="menuitem">Safety</a>
+              <a href="https://github.com/ao3575911/persona-zero" role="menuitem">Source code</a>
+            </div>
+          </details>
+          <details class="menu">
+            <summary>Voices</summary>
+            <div class="menu-panel" role="menu">
+              <a href="#voices" role="menuitem">The library</a>
+              <a href="#preview-nature-narrator" role="menuitem">The Nature Narrator</a>
+              <a href="#preview-dealmaker" role="menuitem">The Dealmaker</a>
+              <a href="#preview-golden-hour" role="menuitem">The Golden Hour</a>
+              <a href="#preview-night-desk" role="menuitem">The Night Desk</a>
+              <a href="#preview-headmistress" role="menuitem">The Headmistress</a>
+              <a href="#preview-ships-captain" role="menuitem">The Ship's Captain</a>
+              <a href="#preview-street-philosopher" role="menuitem">The Street Philosopher</a>
+            </div>
+          </details>
+          <a class="nav-link" href="https://github.com/ao3575911/persona-zero">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="shell hero-inner">
+          <div class="hero-mark panel">
+            <span class="c c-tl" aria-hidden="true"></span>
+            <span class="c c-tr" aria-hidden="true"></span>
+            <span class="c c-bl" aria-hidden="true"></span>
+            <span class="c c-br" aria-hidden="true"></span>
+            <img src="./assets/logo.png" width="220" height="220" alt="Persona Zero mark: a gold mask inside an open red zero" fetchpriority="high" />
+          </div>
+          <div class="hero-copy">
+            <p class="eyebrow">Telegram bot, v0.1.0</p>
+            <h1>A library of voices, not a disguise.</h1>
+            <p class="lead">
+              Pick a persona and stay in character. Launch voices are original. Any impression of a
+              real person is labelled, and is off by default. Replies come from the xAI Grok API.
+              You must be 18 or over.
+            </p>
+            <p class="hero-actions">
+              <a class="btn btn-primary" href="https://github.com/ao3575911/persona-zero">View the source</a>
+              <a class="btn btn-ghost" href="#voices">Try a voice</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="voices" id="voices">
+        <div class="shell">
+          <header class="section-head">
+            <p class="eyebrow">Interactive preview</p>
+            <h2>Seven original voices</h2>
+            <p>
+              Choose a card to read a short, pre-written sample. These are illustrations of tone,
+              not live model output.
+            </p>
+          </header>
+          <div class="picker">
+            <div class="card-grid" role="listbox" aria-label="Persona list" id="persona-list"></div>
+            <aside class="preview panel" id="preview" aria-live="polite">
+              <span class="c c-tl" aria-hidden="true"></span>
+              <span class="c c-tr" aria-hidden="true"></span>
+              <span class="c c-bl" aria-hidden="true"></span>
+              <span class="c c-br" aria-hidden="true"></span>
+              <p class="preview-kicker">Sample exchange</p>
+              <h3 id="preview-name">The Nature Narrator</h3>
+              <p id="preview-tag" class="preview-tag">A patient guide to small living things.</p>
+              <div class="thread" id="preview-thread"></div>
+              <p class="preview-note">Sample only. In the bot, replies are generated for your message.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="how" id="how">
+        <div class="shell">
+          <header class="section-head">
+            <p class="eyebrow">How it works</p>
+            <h2>Private chat, one voice at a time</h2>
+          </header>
+          <ol class="steps">
+            <li>
+              <h3>Start</h3>
+              <p>Open the bot in a private Telegram chat, accept the 18+ terms, and pick a persona.</p>
+            </li>
+            <li>
+              <h3>Talk</h3>
+              <p>Each message is answered in that voice, with a short memory of the thread.</p>
+            </li>
+            <li>
+              <h3>Switch or reset</h3>
+              <p>Send /persona to change voices. Memory is kept per persona. /reset clears the current one. /forget deletes everything stored about you.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="cli" id="cli">
+        <div class="shell cli-grid">
+          <div>
+            <p class="eyebrow">Operator tooling</p>
+            <h2>The command is pz</h2>
+            <p>
+              Install from source, keep secrets in a mode-600 environment file, then migrate and run.
+              <code>pz doctor</code> is the health check.
+            </p>
+          </div>
+          <pre class="panel code" tabindex="0"><code>python3 -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install -r requirements.txt &amp;&amp; pip install --no-deps -e .
+cp .env.example ~/persona-zero.env &amp;&amp; chmod 600 ~/persona-zero.env
+pz --env-file ~/persona-zero.env migrate
+pz --env-file ~/persona-zero.env doctor
+pz --env-file ~/persona-zero.env run</code></pre>
+        </div>
+      </section>
+
+      <section class="safety" id="safety">
+        <div class="shell">
+          <header class="section-head">
+            <p class="eyebrow">Safety</p>
+            <h2>Labelled, capped, and fail-closed</h2>
+          </header>
+          <ul class="points">
+            <li>The xAI key stays on the server. Users never paste a key.</li>
+            <li>Parody cards are labelled and disabled until an explicit, reviewed change.</li>
+            <li>Per-user rate limits, daily message and token caps, and one in-flight request at a time.</li>
+            <li>Input and output filters, redacting logs, and a least-privilege systemd unit.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <p>Persona Zero is open source under the MIT licence. 18 and over.</p>
+        <p><a href="https://github.com/ao3575911/persona-zero">ao3575911/persona-zero</a></p>
+      </div>
+    </footer>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
