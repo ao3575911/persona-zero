@@ -1,0 +1,60 @@
+[Unit]
+Description=Persona Zero Telegram bot
+Documentation=https://github.com/ao3575911/persona-zero
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=persona-zero
+Group=persona-zero
+WorkingDirectory=/opt/persona-zero
+EnvironmentFile=/etc/persona-zero/env
+ExecStart=/opt/persona-zero/.venv/bin/pz run
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+# State lives in /var/lib/persona-zero, mode 0700, created by systemd.
+StateDirectory=persona-zero
+StateDirectoryMode=0700
+UMask=0077
+
+# Least privilege
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=true
+PrivateDevices=true
+PrivateUsers=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RemoveIPC=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+ReadOnlyPaths=/opt/persona-zero
+ReadWritePaths=/var/lib/persona-zero
+
+# Resource ceilings
+MemoryMax=512M
+TasksMax=64
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

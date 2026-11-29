@@ -1,0 +1,9 @@
+title = "persona-zero gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Obvious fake credentials used only in tests"
+paths = ['''tests/conftest\.py''', '''tests/test_logging\.py''']
+regexes = ['''AAFakeTokenForTestsOnly_[0-9a-z]+''', '''xai-FAKEKEYFORTESTSONLY[0-9]+''']
